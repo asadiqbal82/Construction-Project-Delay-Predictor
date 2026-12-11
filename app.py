@@ -79,7 +79,10 @@ if st.button("🔍 Check delay risk", type="primary", use_container_width=True):
     scaled = model.named_steps["standardscaler"].transform(encoded)[0]
     weights = model.named_steps["logisticregression"].coef_[0]
     contributions = pd.Series(scaled * weights, index=columns)
-    drivers = contributions[contributions > 0].sort_values(ascending=False).head(3)
+    row = encoded.iloc[0]
+    is_active = [not c.startswith(("project_type_", "location_")) or row[c] == 1 for c in columns]
+    active = contributions[is_active]
+    drivers = active[active > 0].sort_values(ascending=False).head(3)
 
     if len(drivers) > 0:
         st.subheader("Main risk drivers for this project")
